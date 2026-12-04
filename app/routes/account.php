@@ -21,9 +21,9 @@ return static function (App $app, callable $ensureCsrfToken, callable $isValidCs
             $relativePath = $normalizeAdminAvatarFile($stored);
         }
 
-        $absolutePath = dirname(__DIR__) . '/public/assets/img/avatar/' . $relativePath;
+        $absolutePath = dirname(__DIR__, 2) . '/public/assets/img/avatar/' . $relativePath;
         if (!is_file($absolutePath)) {
-            $absolutePath = dirname(__DIR__) . '/public/assets/img/avatar/face6_620_620.png';
+            $absolutePath = dirname(__DIR__, 2) . '/public/assets/img/avatar/face6_620_620.png';
         }
 
         $extension = strtolower(pathinfo($absolutePath, PATHINFO_EXTENSION));
@@ -130,7 +130,7 @@ return static function (App $app, callable $ensureCsrfToken, callable $isValidCs
         $hasCurrentCustomAvatar = false;
 
         if ($currentAvatarValue !== '' && preg_match('/^uploads\/[a-z0-9._\-]+\.(png|jpe?g|webp)$/i', $currentAvatarValue) === 1) {
-            $currentCustomPath = dirname(__DIR__) . '/public/assets/img/avatar/' . $currentAvatarValue;
+            $currentCustomPath = dirname(__DIR__, 2) . '/public/assets/img/avatar/' . $currentAvatarValue;
             $hasCurrentCustomAvatar = is_file($currentCustomPath);
         }
 
@@ -190,7 +190,7 @@ return static function (App $app, callable $ensureCsrfToken, callable $isValidCs
                 return $response->withHeader('Location', app_url('/admin/account'))->withStatus(302);
             }
 
-            $uploadDir = dirname(__DIR__) . '/public/assets/img/avatar/uploads';
+            $uploadDir = dirname(__DIR__, 2) . '/public/assets/img/avatar/uploads';
             if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
                 $_SESSION['admin_flash'] = 'Falha ao preparar diretório de upload da foto.';
                 return $response->withHeader('Location', app_url('/admin/account'))->withStatus(302);

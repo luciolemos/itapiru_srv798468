@@ -12,7 +12,7 @@ test.describe('Dashboard visual regression', () => {
             });
         });
 
-        await page.goto('/');
+        await page.goto('/itapiru/');
 
         const assistant = page.locator('.db-floating-assistant');
         await expect(assistant).toHaveCSS('left', '150px');
@@ -20,7 +20,7 @@ test.describe('Dashboard visual regression', () => {
     });
 
     test('dashboard top fold', async({ page }) => {
-        await page.goto('/');
+        await page.goto('/itapiru/');
         await page.waitForLoadState('networkidle');
 
         await expect(page).toHaveScreenshot('dashboard-top.png', {
@@ -30,7 +30,7 @@ test.describe('Dashboard visual regression', () => {
     });
 
   test('dashboard full page', async({ page }) => {
-        await page.goto('/');
+        await page.goto('/itapiru/');
         await page.waitForLoadState('networkidle');
 
         await expect(page).toHaveScreenshot('dashboard-full.png', {

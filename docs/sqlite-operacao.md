@@ -12,10 +12,11 @@ Observação: é um arquivo binário. Não editar como texto.
 2. [Abrir banco no terminal](#abrir-banco-no-terminal)
 3. [Diagnóstico rápido](#diagnóstico-rápido)
 4. [Operações de manutenção](#operações-de-manutenção)
-5. [Renomeação de slug de grupo](#renomeação-de-slug-de-grupo-com-subgrupos)
-6. [Verificar índices de unicidade](#verificar-índices-de-unicidade)
-7. [Quando algo parecer inconsistente](#quando-algo-parecer-inconsistente)
-8. [Fallback sem sqlite3](#fallback-sem-comando-sqlite3)
+5. [Migrar para outro servidor](#migrar-para-outro-servidor)
+6. [Renomeação de slug de grupo](#renomeação-de-slug-de-grupo-com-subgrupos)
+7. [Verificar índices de unicidade](#verificar-índices-de-unicidade)
+8. [Quando algo parecer inconsistente](#quando-algo-parecer-inconsistente)
+9. [Fallback sem sqlite3](#fallback-sem-comando-sqlite3)
 
 ## Estrutura e regras atuais
 
@@ -100,6 +101,84 @@ cp var/data/itapiru.sqlite var/backups/itapiru-$(date +%F-%H%M%S).sqlite
 cd /var/www/itapiru
 cp var/backups/itapiru-AAAA-MM-DD-HHMMSS.sqlite var/data/itapiru.sqlite
 ```
+
+## Migrar para outro servidor
+
+O itapiru usa SQLite. Portanto, nao e necessario criar servidor de banco,
+database ou usuario de banco como ocorreria com MySQL ou PostgreSQL. A
+persistencia e o arquivo `var/data/itapiru.sqlite`.
+
+### Pre-requisitos no destino
+
+1. PHP 8 ou superior com `pdo_sqlite` habilitado.
+2. Codigo da aplicacao e dependencias Composer instaladas.
+3. Usuario do processo PHP com leitura e escrita em `var/data/` e em
+   `public/assets/img/avatar/uploads/`.
+4. Um `.env` proprio do destino com `APP_ENV=production`. Nunca copie o `.env`
+   de outro servidor ou o versiona no Git.
+
+Confirme o driver SQLite antes da migracao:
+
+```bash
+php -m | rg 'PDO|pdo_sqlite'
+```
+
+### Transferir a instalacao existente
+
+1. No servidor de origem, gere uma copia consistente do banco:
+
+```bash
+cd /caminho/para/itapiru
+mkdir -p var/backups
+sqlite3 var/data/itapiru.sqlite ".backup 'var/backups/itapiru-transfer.sqlite'"
+```
+
+2. Publique o codigo no destino pelo processo adotado (Git ou copia de
+arquivos), sem incluir `.env` nem substituir a configuracao local do destino.
+
+3. Copie o banco de transferencia e as fotos enviadas pelos administradores:
+
+```bash
+rsync -av var/backups/itapiru-transfer.sqlite usuario@servidor-destino:/caminho/para/itapiru/var/data/itapiru.sqlite
+rsync -av public/assets/img/avatar/uploads/ usuario@servidor-destino:/caminho/para/itapiru/public/assets/img/avatar/uploads/
+```
+
+4. No destino, ajuste as permissoes. Substitua `deploy-user` pelo usuario que
+publica o codigo e `web-group` pelo grupo usado pelo PHP-FPM ou Apache naquele
+servidor:
+
+```bash
+cd /caminho/para/itapiru
+chown -R deploy-user:web-group var/data public/assets/img/avatar/uploads
+find var/data public/assets/img/avatar/uploads -type d -exec chmod 770 {} \;
+find var/data public/assets/img/avatar/uploads -type f -exec chmod 660 {} \;
+```
+
+5. Crie o `.env` no destino. Deixe `APP_DB_PATH` vazio para usar
+`var/data/itapiru.sqlite`, ou informe um caminho absoluto se o banco estiver
+fora do projeto.
+
+6. Valide antes de liberar o acesso publico:
+
+```bash
+php -r '$pdo = new PDO("sqlite:" . __DIR__ . "/var/data/itapiru.sqlite"); echo "groups=" . $pdo->query("SELECT COUNT(*) FROM groups")->fetchColumn() . PHP_EOL;'
+curl -I https://seu-dominio/itapiru/
+```
+
+### Criar uma instalacao vazia
+
+Nao copie `var/data/itapiru.sqlite` se a instalacao deve iniciar sem os dados
+anteriores. Defina antes do primeiro acesso no `.env` de producao:
+
+```dotenv
+APP_ENV=production
+ADMIN_USER=administrador-inicial
+ADMIN_PASS=uma-senha-forte-com-no-minimo-12-caracteres
+```
+
+A aplicacao cria o arquivo SQLite, as tabelas e o administrador inicial no
+primeiro bootstrap. Depois que o administrador existe, alterar essas variaveis
+nao altera a conta ja criada.
 
 ## Fluxo operacional recomendado
 

@@ -32,7 +32,7 @@
     .itapiru-auth-field-wrap .db-password-toggle { right: .55rem; left: auto; padding: 0; transform: translateY(-50%); color: var(--accent); pointer-events: auto; }
     .itapiru-auth-field-wrap .db-password-toggle i { position: static; transform: none; color: inherit; }
     .itapiru-auth-card .db-card-link { min-height: 42px; border-radius: 12px; padding: 0 .9rem; font-size: .86rem; white-space: nowrap; }
-    .itapiru-auth-card .db-form-actions { justify-content: flex-start; }
+    .itapiru-auth-card .db-form-actions { justify-content: flex-end; }
     .itapiru-auth-card .db-form-actions { gap: 10px; flex-wrap: wrap; }
     .itapiru-auth-error { margin-bottom: 1rem; }
     @media (max-width: 980px) {
@@ -95,8 +95,8 @@
             </div>
           </label>
           <div class="db-form-actions">
-            <button type="submit" class="db-card-link">Entrar</button>
             <a class="db-card-link db-card-link-secondary" href="{{ app_url() }}">Voltar ao painel</a>
+            <button type="submit" class="db-card-link">Entrar</button>
           </div>
         </form>
       </section>

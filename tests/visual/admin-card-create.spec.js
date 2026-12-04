@@ -69,7 +69,9 @@ test.describe('Admin card create persistence', () => {
         await page.locator('input[name="description"]').fill('Card criado por teste automatizado.');
         await page.locator('select[name="external"]').selectOption('0');
 
-        await page.getByRole('button', { name: 'Criar card' }).click();
+        const createButton = page.getByRole('button', { name: 'Criar card' });
+        await createButton.focus();
+        await createButton.press('Enter');
         await expect(page).toHaveURL(/entity=cards$/);
 
         const createdRow = page.locator('tr', { hasText: title }).first();

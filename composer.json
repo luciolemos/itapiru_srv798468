@@ -27,6 +27,7 @@
         "league/commonmark": "^2.4",
         "monolog/monolog": "^2.8",
         "php-di/php-di": "^7.1",
+        "phpmailer/phpmailer": "^6.9",
         "slim/psr7": "^1.5",
         "slim/slim": "^4.10",
         "slim/twig-view": "^3.3",
@@ -59,6 +60,7 @@
     },
     "scripts": {
         "start": "php -S localhost:8080 -t public",
+        "start:visual": "sh scripts/start-visual-server.sh",
         "test": "phpunit"
     }
 }

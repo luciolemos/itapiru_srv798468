@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Application\Settings\SettingsInterface;
+use App\Infrastructure\Notification\ContactMailer;
 use App\Infrastructure\Persistence\Dashboard\DashboardRepository;
 use DI\ContainerBuilder;
 use Monolog\Handler\StreamHandler;
@@ -29,6 +30,17 @@ return function (ContainerBuilder $containerBuilder) {
             $logger->pushHandler($handler);
 
             return $logger;
+        },
+        ContactMailer::class => function (ContainerInterface $c) {
+            return new ContactMailer([
+                'host' => trim((string) ($_ENV['MAIL_HOST'] ?? '')),
+                'port' => trim((string) ($_ENV['MAIL_PORT'] ?? '465')),
+                'username' => trim((string) ($_ENV['MAIL_USERNAME'] ?? '')),
+                'password' => (string) ($_ENV['MAIL_PASSWORD'] ?? ''),
+                'fromAddress' => trim((string) ($_ENV['MAIL_FROM_ADDRESS'] ?? '')),
+                'fromName' => trim((string) ($_ENV['MAIL_FROM_NAME'] ?? 'Itapiru - Contato')),
+                'toAddress' => trim((string) ($_ENV['MAIL_TO_ADDRESS'] ?? '')),
+            ], $c->get(LoggerInterface::class));
         },
         Twig::class => function () {
             $twig = Twig::create(__DIR__ . '/../templates', [

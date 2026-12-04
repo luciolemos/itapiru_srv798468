@@ -11,10 +11,12 @@ test.describe('Sidebar active state consistency', () => {
     };
 
     test('public routes keep exactly one active sidebar item', async({ page }) => {
-        await assertSingleActive(page, '/itapiru');
+        await assertSingleActive(page, '/itapiru/');
         await assertSingleActive(page, '/itapiru/readme');
         await assertSingleActive(page, '/itapiru/contato');
-        await assertSingleActive(page, '/itapiru/login');
+
+        await page.goto('/itapiru/login');
+        await expect(page.locator('.db-sidebar')).toHaveCount(0);
     });
 
   test('admin routes keep exactly one active sidebar item', async({ page }) => {

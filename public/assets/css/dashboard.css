@@ -305,14 +305,9 @@ body {
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
   padding: 0.9rem 1.5rem;
   display: flex;
-}
-
-@media (min-width: 1024px) {
-  .db-navbar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-  }
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 
 .db-content-header {
@@ -1190,6 +1185,7 @@ body {
 .db-readme-content h4 {
   margin: 1rem 0 0.45rem;
   color: var(--text);
+  scroll-margin-top: 5.5rem;
 }
 
 .db-readme-content h1 {
@@ -1338,7 +1334,19 @@ body {
 }
 
 .db-contact-card .db-form-actions {
-  justify-content: center;
+  justify-content: flex-end;
+}
+
+@media (max-width: 700px) {
+  .db-contact-card .db-form-actions {
+    justify-content: stretch;
+  }
+
+  .db-contact-card .db-form-actions .db-card-link {
+    width: 100%;
+    justify-content: center;
+  }
+
 }
 
 .db-card-request-card .db-form-actions {
@@ -1347,6 +1355,17 @@ body {
 
 .db-card-request-card .db-form-actions .db-card-link {
   width: auto;
+}
+
+@media (max-width: 700px) {
+  .db-card-request-card .db-form-actions {
+    justify-content: stretch;
+  }
+
+  .db-card-request-card .db-form-actions .db-card-link {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .db-form-grid {
@@ -1431,8 +1450,9 @@ body {
 }
 
 .db-account-current-avatar img {
-  width: 3rem;
-  height: 3rem;
+  width: clamp(6.5rem, 14vw, 8.5rem);
+  height: clamp(6.5rem, 14vw, 8.5rem);
+  flex: 0 0 auto;
   border-radius: 999px;
   object-fit: cover;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
@@ -2016,12 +2036,12 @@ body {
   width: clamp(120px, 13vw, 180px);
   height: clamp(120px, 13vw, 180px);
   border-radius: 999px;
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: 1fr;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: 0;
-  text-decoration: none;
   z-index: 1150;
   box-shadow: var(--shadow);
   transition: transform 140ms ease, filter 140ms ease;
@@ -2034,6 +2054,13 @@ html.db-assistant-position-saved .db-floating-assistant {
   bottom: auto;
 }
 
+html.db-assistant-collapsed-initial .db-floating-assistant,
+.db-floating-assistant.is-collapsed {
+  width: 3.25rem;
+  height: 3.25rem;
+  overflow: hidden;
+}
+
 .db-floating-assistant:hover {
   transform: translateY(-2px);
   filter: brightness(1.03);
@@ -2044,7 +2071,16 @@ html.db-assistant-position-saved .db-floating-assistant {
   outline-offset: 2px;
 }
 
-.db-floating-assistant img {
+.db-floating-assistant-link {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.db-floating-assistant-link img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -2052,6 +2088,66 @@ html.db-assistant-position-saved .db-floating-assistant {
   -webkit-user-drag: none;
   user-select: none;
   pointer-events: none;
+}
+
+.db-floating-assistant-avatar {
+  display: none;
+}
+
+.db-floating-assistant-drag,
+.db-floating-assistant-collapse {
+  position: absolute;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, #ffffff);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  cursor: grab;
+  touch-action: none;
+}
+
+.db-floating-assistant-drag:active {
+  cursor: grabbing;
+}
+
+.db-floating-assistant-drag {
+  top: -0.4rem;
+  left: -0.4rem;
+}
+
+.db-floating-assistant-collapse {
+  top: -0.4rem;
+  right: -0.4rem;
+  cursor: pointer;
+}
+
+.db-floating-assistant.is-collapsed .db-floating-assistant-full {
+  display: none;
+}
+
+.db-floating-assistant.is-collapsed .db-floating-assistant-avatar {
+  display: block;
+  object-fit: contain;
+}
+
+.db-floating-assistant.is-collapsed .db-floating-assistant-drag {
+  display: none;
+}
+
+.db-floating-assistant.is-collapsed .db-floating-assistant-collapse {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--surface) 18%, transparent);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 .db-floating-assistant-bubble {
@@ -2170,6 +2266,11 @@ html.db-assistant-position-saved .db-floating-assistant {
     height: 78px;
   }
 
+  .db-floating-assistant.is-collapsed {
+    width: 3rem;
+    height: 3rem;
+  }
+
   .db-floating-assistant-bubble {
     right: calc(0.75rem + 78px + 0.7rem);
     bottom: calc(0.75rem + 42px);
@@ -2216,15 +2317,6 @@ html.db-assistant-position-saved .db-floating-assistant {
 
   .db-form-grid {
     grid-template-columns: 1fr;
-  }
-
-  .db-card-request-card .db-form-actions {
-    justify-content: stretch;
-  }
-
-  .db-card-request-card .db-form-actions .db-card-link {
-    width: 100%;
-    justify-content: center;
   }
 
   .db-cards {

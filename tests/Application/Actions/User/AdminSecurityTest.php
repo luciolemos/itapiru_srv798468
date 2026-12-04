@@ -233,6 +233,33 @@ class AdminSecurityTest extends TestCase
         }
     }
 
+    public function testAdminAccountListsAllSupportedDefaultAvatarFiles(): void
+    {
+        $app = $this->getAppInstance();
+
+        $_SESSION['is_admin'] = true;
+        $_SESSION['admin_user'] = $this->adminUsername();
+
+        $response = $app->handle($this->createRequest('GET', '/itapiru/admin/account'));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertStringContainsString('value="face1_620_620.png"', (string) $response->getBody());
+        self::assertStringContainsString('value="face21_620_620.png"', (string) $response->getBody());
+    }
+
+    public function testAdminAvatarEndpointReturnsTheSelectedImage(): void
+    {
+        $app = $this->getAppInstance();
+
+        $_SESSION['admin_user'] = $this->adminUsername();
+
+        $response = $app->handle($this->createRequest('GET', '/itapiru/admin/avatar'));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('image/png', $response->getHeaderLine('Content-Type'));
+        self::assertNotSame('', (string) $response->getBody());
+    }
+
     private function fetchCsrfToken($app): string
     {
         $response = $app->handle($this->createRequest('GET', '/itapiru/login'));

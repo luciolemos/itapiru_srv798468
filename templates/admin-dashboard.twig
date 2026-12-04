@@ -47,9 +47,7 @@
         <article class="db-card db-card--standard db-readme-card db-admin-entity-card">
           <div class="db-admin-entity-head">
             <h3 class="db-admin-entity-title">Grupos</h3>
-            {% if adminMode == 'new' %}
-              <a class="db-card-link db-card-link-secondary" href="{{ app_base_path }}/admin?entity=groups">Voltar para lista</a>
-            {% else %}
+            {% if adminMode != 'new' %}
               <a class="db-card-link" href="{{ app_base_path }}/admin?entity=groups&mode=new">Novo grupo</a>
             {% endif %}
           </div>
@@ -72,7 +70,8 @@
                 <span class="db-form-label">Nome do grupo</span>
                 <input class="db-form-input" name="label" required>
               </label>
-              <div class="db-form-actions">
+              <div class="db-form-actions db-form-actions-wrap">
+                <a class="db-card-link db-card-link-secondary" href="{{ app_base_path }}/admin?entity=groups">Voltar para lista</a>
                 <button class="db-card-link" type="submit">Criar grupo</button>
               </div>
             </form>
@@ -208,9 +207,7 @@
         <article class="db-card db-card--standard db-readme-card db-admin-entity-card">
           <div class="db-admin-entity-head">
             <h3 class="db-admin-entity-title">Subgrupos</h3>
-            {% if adminMode == 'new' %}
-              <a class="db-card-link db-card-link-secondary" href="{{ app_base_path }}/admin?entity=subgroups">Voltar para lista</a>
-            {% else %}
+            {% if adminMode != 'new' %}
               <a class="db-card-link" href="{{ app_base_path }}/admin?entity=subgroups&mode=new">Novo subgrupo</a>
             {% endif %}
           </div>
@@ -245,7 +242,8 @@
                   {% endfor %}
                 </select>
               </label>
-              <div class="db-form-actions">
+              <div class="db-form-actions db-form-actions-wrap">
+                <a class="db-card-link db-card-link-secondary" href="{{ app_base_path }}/admin?entity=subgroups">Voltar para lista</a>
                 <button class="db-card-link" type="submit">Criar subgrupo</button>
               </div>
             </form>
@@ -381,9 +379,7 @@
         <article class="db-card db-card--standard db-readme-card db-admin-entity-card">
           <div class="db-admin-entity-head">
             <h3 class="db-admin-entity-title">Cards</h3>
-            {% if adminMode == 'new' %}
-              <a class="db-card-link db-card-link-secondary" href="{{ app_base_path }}/admin?entity=cards">Voltar para lista</a>
-            {% else %}
+            {% if adminMode != 'new' %}
               <a class="db-card-link" href="{{ app_base_path }}/admin?entity=cards&mode=new" hx-boost="false">Novo card</a>
             {% endif %}
           </div>
@@ -438,6 +434,7 @@
                 <select class="db-form-input" name="external"><option value="1">Sim</option><option value="0">Não</option></select>
               </label>
               <div class="db-form-actions db-form-actions-wrap">
+                <a class="db-card-link db-card-link-secondary" href="{{ app_base_path }}/admin?entity=cards">Voltar para lista</a>
                 <button class="db-card-link" type="submit">Criar card</button>
               </div>
             </form>

@@ -4,7 +4,7 @@ test.describe('Sidebar groups collapse (mobile)', () => {
     test('toggles group items on touch in iPhone-like viewport', async({ page }, testInfo) => {
         test.skip(testInfo.project.name !== 'mobile', 'Runs only on mobile project.');
 
-        await page.goto('/itapiru');
+        await page.goto('/itapiru/');
         await page.waitForLoadState('networkidle');
 
         await page.locator('[data-sidebar-toggle]').first().click();

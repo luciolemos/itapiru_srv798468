@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Infrastructure\Persistence\Dashboard\DashboardRepository;
+use App\Infrastructure\Notification\ContactMailer;
 use League\CommonMark\CommonMarkConverter;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -10,6 +11,30 @@ use Slim\App;
 use Slim\Views\Twig;
 
 return static function (App $app, callable $navbarAuthContext, callable $buildGroupedSections, callable $ensureCsrfToken, callable $isValidCsrf, array $requesterRanks, array $requesterRanksMap): void {
+    $projectRoot = dirname(__DIR__, 2);
+    $renderMarkdown = static function (string $content): string {
+        $converter = new CommonMarkConverter([
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+        ]);
+        $html = $converter->convert($content)->getContent();
+
+        return preg_replace_callback(
+            '/<h([2-6])>(.*?)<\/h\\1>/s',
+            static function (array $matches): string {
+                $heading = html_entity_decode(strip_tags($matches[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $slug = function_exists('mb_strtolower')
+                    ? mb_strtolower($heading, 'UTF-8')
+                    : strtolower($heading);
+                $slug = preg_replace('/[^\\p{L}\\p{N}\\s-]/u', '', $slug) ?? '';
+                $slug = preg_replace('/[\\s-]+/u', '-', trim($slug)) ?? '';
+
+                return sprintf('<h%s id="%s">%s</h%s>', $matches[1], $slug, $matches[2], $matches[1]);
+            },
+            $html
+        ) ?? $html;
+    };
+
     $app->get('/index.php', function (Request $request, Response $response) {
         return $response
             ->withHeader('Location', app_url(''))
@@ -66,7 +91,7 @@ return static function (App $app, callable $navbarAuthContext, callable $buildGr
             ->withStatus(302);
     });
 
-    $app->get('/readme', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections) {
+    $app->get('/readme', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $projectRoot, $renderMarkdown) {
         /** @var DashboardRepository $repo */
         $repo = $app->getContainer()->get(DashboardRepository::class);
         $twig = $app->getContainer()->get(Twig::class);
@@ -74,16 +99,12 @@ return static function (App $app, callable $navbarAuthContext, callable $buildGr
         $meta = $repo->getMeta();
         $sections = $repo->getSections();
         $lastUpdated = date('d/m/Y H:i');
-        $readmePath = dirname(__DIR__) . '/README.md';
+        $readmePath = $projectRoot . '/README.md';
         $readmeContent = is_file($readmePath)
             ? (string) file_get_contents($readmePath)
             : 'Guia do usuário não encontrado.';
 
-        $converter = new CommonMarkConverter([
-            'html_input' => 'strip',
-            'allow_unsafe_links' => false,
-        ]);
-        $readmeHtml = $converter->convert($readmeContent)->getContent();
+        $readmeHtml = $renderMarkdown($readmeContent);
 
         return $twig->render($response, 'dashboard-readme.twig', array_merge([
             'sections' => $sections,
@@ -98,7 +119,7 @@ return static function (App $app, callable $navbarAuthContext, callable $buildGr
         ], $navbarAuthContext()));
     });
 
-    $app->get('/readme-seed', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections) {
+    $app->get('/readme-seed', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $projectRoot, $renderMarkdown) {
         /** @var DashboardRepository $repo */
         $repo = $app->getContainer()->get(DashboardRepository::class);
         $twig = $app->getContainer()->get(Twig::class);
@@ -106,16 +127,12 @@ return static function (App $app, callable $navbarAuthContext, callable $buildGr
         $meta = $repo->getMeta();
         $sections = $repo->getSections();
         $lastUpdated = date('d/m/Y H:i');
-        $readmePath = __DIR__ . '/content/README.md';
+        $readmePath = $projectRoot . '/app/content/README.md';
         $readmeContent = is_file($readmePath)
             ? (string) file_get_contents($readmePath)
             : 'Guia de seed não encontrado.';
 
-        $converter = new CommonMarkConverter([
-            'html_input' => 'strip',
-            'allow_unsafe_links' => false,
-        ]);
-        $readmeHtml = $converter->convert($readmeContent)->getContent();
+        $readmeHtml = $renderMarkdown($readmeContent);
 
         return $twig->render($response, 'dashboard-readme.twig', array_merge([
             'sections' => $sections,
@@ -130,7 +147,7 @@ return static function (App $app, callable $navbarAuthContext, callable $buildGr
         ], $navbarAuthContext()));
     });
 
-    $app->get('/readme-sqlite', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections) {
+    $app->get('/readme-sqlite', function (Request $request, Response $response) use ($app, $navbarAuthContext, $buildGroupedSections, $projectRoot, $renderMarkdown) {
         /** @var DashboardRepository $repo */
         $repo = $app->getContainer()->get(DashboardRepository::class);
         $twig = $app->getContainer()->get(Twig::class);
@@ -138,16 +155,12 @@ return static function (App $app, callable $navbarAuthContext, callable $buildGr
         $meta = $repo->getMeta();
         $sections = $repo->getSections();
         $lastUpdated = date('d/m/Y H:i');
-        $readmePath = dirname(__DIR__) . '/docs/sqlite-operacao.md';
+        $readmePath = $projectRoot . '/docs/sqlite-operacao.md';
         $readmeContent = is_file($readmePath)
             ? (string) file_get_contents($readmePath)
             : 'Guia de operação do SQLite não encontrado.';
 
-        $converter = new CommonMarkConverter([
-            'html_input' => 'strip',
-            'allow_unsafe_links' => false,
-        ]);
-        $readmeHtml = $converter->convert($readmeContent)->getContent();
+        $readmeHtml = $renderMarkdown($readmeContent);
 
         return $twig->render($response, 'dashboard-readme.twig', array_merge([
             'sections' => $sections,
@@ -504,6 +517,8 @@ HTML;
         /** @var DashboardRepository $repo */
         $repo = $app->getContainer()->get(DashboardRepository::class);
         $twig = $app->getContainer()->get(Twig::class);
+        /** @var ContactMailer $contactMailer */
+        $contactMailer = $app->getContainer()->get(ContactMailer::class);
 
         $meta = $repo->getMeta();
         $sections = $repo->getSections();
@@ -552,6 +567,8 @@ HTML;
 
         if ($subject === '') {
             $formErrors['subject'] = 'Informe o assunto.';
+        } elseif (preg_match('/[\r\n]/', $subject) === 1) {
+            $formErrors['subject'] = 'O assunto não pode conter quebras de linha.';
         }
 
         if ($message === '') {
@@ -563,24 +580,15 @@ HTML;
         $formSuccess = false;
 
         if ($formErrors === []) {
-            $logLine = sprintf(
-                "[%s] nome=%s | email=%s | assunto=%s | mensagem=%s%s",
-                date('Y-m-d H:i:s'),
-                str_replace(["\r", "\n"], ' ', $name),
-                str_replace(["\r", "\n"], ' ', $email),
-                str_replace(["\r", "\n"], ' ', $subject),
-                str_replace(["\r", "\n"], ' ', $message),
-                PHP_EOL
-            );
-
-            $logFile = __DIR__ . '/../logs/contact-messages.log';
-            @file_put_contents($logFile, $logLine, FILE_APPEND | LOCK_EX);
-
-            $formSuccess = true;
-            $name = '';
-            $email = '';
-            $subject = '';
-            $message = '';
+            if ($contactMailer->send($name, $email, $subject, $message)) {
+                $formSuccess = true;
+                $name = '';
+                $email = '';
+                $subject = '';
+                $message = '';
+            } else {
+                $formErrors['form'] = 'Não foi possível enviar a mensagem agora. Tente novamente mais tarde.';
+            }
         }
 
         return $twig->render($response, 'dashboard-contact.twig', array_merge([

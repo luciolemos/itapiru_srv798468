@@ -15,7 +15,7 @@ test.describe('Admin card preview dialog', () => {
         await loginAsAdmin(page);
         await closeAssistantBubbleIfVisible(page);
 
-        await page.goto('/admin?entity=cards&mode=list&per_page=50');
+        await page.goto('/itapiru/admin?entity=cards&mode=list&per_page=50');
         await expect(page).toHaveURL(/entity=cards/);
         await closeAssistantBubbleIfVisible(page);
 

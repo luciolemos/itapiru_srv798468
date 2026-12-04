@@ -32,7 +32,7 @@ test.describe('Admin navigation flow', () => {
         await expect(sidebarNav.getByRole('link', { name: 'Grupos', exact: true })).toBeVisible();
         await expect(sidebarNav.getByRole('link', { name: 'Subgrupos', exact: true })).toBeVisible();
         await expect(sidebarNav.getByRole('link', { name: 'Cards', exact: true })).toBeVisible();
-        await expect(sidebarNav.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
+        await expect(sidebarNav.getByRole('button', { name: /^sair$/i })).toBeVisible();
 
         const contentArea = page.locator('#db-content');
         await expect(contentArea.getByRole('button', { name: 'Sair', exact: true })).toHaveCount(0);
