@@ -1,14 +1,38 @@
-# How to Contribute
+# Contribuição
 
-## Pull Requests
+## Escopo
 
-1. Fork the Slim Skeleton repository
-2. Create a new branch for each feature or improvement
-3. Send a pull request from each feature branch to the **4.x** branch
+Mantenha cada alteração focada em uma área funcional: conteúdo público, conta,
+solicitações, CRUD administrativo, interface ou documentação. Não reverta
+alterações não relacionadas já presentes no diretório de trabalho.
 
-It is very important to separate new features or improvements into separate feature branches, and to send a
-pull request for each branch. This allows us to review and pull in new features or improvements individually.
+## Ambiente e segurança
 
-## Style Guide
+- Nunca versione `.env`, bancos SQLite, uploads de usuários ou segredos.
+- Use `APP_ENV=development` apenas em instância local isolada. A instalação
+  publicada usa `APP_ENV=production`.
+- Testes e Playwright usam bancos SQLite temporários; não aponte `APP_DB_PATH`
+  para `var/data/itapiru.sqlite` durante validações.
 
-All pull requests must adhere to the [PSR-12 standard](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-12-extended-coding-style-guide.md).
+## Validação
+
+Execute os checks aplicáveis antes de propor uma alteração:
+
+```bash
+php vendor/phpunit/phpunit/phpunit
+php vendor/phpstan/phpstan/phpstan
+php vendor/squizlabs/php_codesniffer/bin/phpcs
+npm run test:visual
+```
+
+Para mudanças de interface, nunca atualize snapshots às cegas. Revise os
+artefatos `expected`, `actual` e `diff` em `test-results/`; somente então use
+`npm run test:visual:update` e repita a suíte sem essa opção.
+
+## Convenções
+
+- Preserve grupos, subgrupos e cards como conteúdo administrável pela interface.
+- Trate `Interno`, `Externo` e `Sistema` como categorias visuais, não como ACL.
+- Para acesso restrito, use a visibilidade persistida de grupos e valide também
+  a rota direta, não apenas o menu.
+- Siga PSR-12 no PHP e mantenha links e textos em português revisados.

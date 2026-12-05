@@ -3,7 +3,7 @@ const adminPassword = process.env.ITAPIRU_ADMIN_PASSWORD || 'admin123';
 
 async function loginAsAdmin(page)
 {
-    await page.goto('/login');
+    await page.goto('/itapiru/login');
     await page.waitForLoadState('networkidle');
 
     await page.getByLabel('Usuário', { exact: true }).fill(adminUser);

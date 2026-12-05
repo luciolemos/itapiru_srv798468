@@ -106,14 +106,27 @@ return function (App $app) {
         return $slug;
     };
 
-    $allowedAdminAvatarFiles = [
-        'face2_620_620.png',
-        'face6_620_620.png',
-        'face7_620_620.png',
-        'face8_620_620.png',
-        'face9_620_620.png',
-        'face10_620_620.png',
-    ];
+    $avatarDirectory = dirname(__DIR__) . '/public/assets/img/avatar';
+    $allowedAdminAvatarFiles = [];
+    $avatarFiles = scandir($avatarDirectory);
+
+    if (is_array($avatarFiles)) {
+        foreach ($avatarFiles as $filename) {
+            if (preg_match('/^[a-z0-9][a-z0-9._-]*\.(png|jpe?g|webp)$/i', $filename) !== 1) {
+                continue;
+            }
+
+            $path = $avatarDirectory . '/' . $filename;
+            if (!is_file($path) || is_link($path)) {
+                continue;
+            }
+
+            $allowedAdminAvatarFiles[] = $filename;
+        }
+    }
+
+    natsort($allowedAdminAvatarFiles);
+    $allowedAdminAvatarFiles = array_values($allowedAdminAvatarFiles);
 
     $normalizeAdminAvatarFile = static function (?string $value) use ($allowedAdminAvatarFiles): string {
         $raw = trim((string) $value);

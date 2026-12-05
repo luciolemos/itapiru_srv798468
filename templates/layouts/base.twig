@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
+{% set assistantCompactByDefault = activeSection|default('') in ['admin', 'solicitar-card'] %}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,6 +22,11 @@
           document.documentElement.style.setProperty('--db-assistant-left', `${guardianPosition.x}px`);
           document.documentElement.style.setProperty('--db-assistant-top', `${guardianPosition.y}px`);
         }
+
+        const guardianCollapsed = localStorage.getItem('dashboard_guardian_collapsed');
+        if (guardianCollapsed === '1' || (guardianCollapsed === null && (window.matchMedia('(max-width: 820px)').matches || {{ assistantCompactByDefault ? 'true' : 'false' }}))) {
+          document.documentElement.classList.add('db-assistant-collapsed-initial');
+        }
       } catch (error) {
       }
     })();
@@ -34,7 +40,10 @@
   <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
   {% block head %}{% endblock %}
 </head>
-<body data-app-base-path="{{ app_base_path }}">
+<body
+  data-app-base-path="{{ app_base_path }}"
+  data-assistant-compact="{{ assistantCompactByDefault ? 'true' : 'false' }}"
+>
   <div id="db-loading" class="db-loading" aria-hidden="true"></div>
   <div
     id="db-app"
@@ -47,15 +56,11 @@
   >
     {% block content %}{% endblock %}
   </div>
-  <a
-    class="db-floating-assistant"
-    href="{{ asset_base_path }}/faq"
-    draggable="false"
-    aria-label="Abrir FAQ do Guardião"
-    title="Abrir FAQ do Guardião"
-  >
-    <img src="{{ asset_base_path }}/assets/img/guardiao16.png" alt="Guardião 16" draggable="false">
-  </a>
+  <aside class="db-floating-assistant" aria-label="Atalhos do Guardião">
+    <button class="db-floating-assistant-drag" type="button" data-assistant-drag aria-label="Mover Guardião" title="Arraste para mover o Guardião"><i class="bi bi-arrows-move" aria-hidden="true"></i></button>
+    <a class="db-floating-assistant-link" href="{{ asset_base_path }}/faq" aria-label="Abrir FAQ do Guardião" title="Abrir FAQ do Guardião"><img class="db-floating-assistant-full" src="{{ asset_base_path }}/assets/img/guardiao16.png" alt="Guardião 16" draggable="false"><img class="db-floating-assistant-avatar" src="{{ asset_base_path }}/assets/img/guardiao16-avatar.png" alt="" draggable="false"></a>
+    <button class="db-floating-assistant-collapse" type="button" data-assistant-collapse aria-expanded="true" aria-label="Recolher Guardião" title="Recolher Guardião"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+  </aside>
   <div class="db-floating-assistant-bubble" role="note" data-assistant-bubble>
     🪖 Olá! Sou o Cb Guardião do 16º BI Mtz, seu assistente virtual. Minha missão é oferecer uma experiência digital moderna, segura e intuitiva, integrando você aos principais sistemas corporativos do Exército Brasileiro com praticidade e eficiência.
   </div>

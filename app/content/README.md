@@ -73,7 +73,8 @@ return [
 1. O slug de cada item em `sections` deve ser único.
 2. As chaves de `cardsBySection` devem apontar para slugs existentes em `sections`.
 3. O campo `group` em `sections` define o grupo inicial do subgrupo no menu em 2 níveis.
-4. O status de card deve seguir os valores usados na UI (`Interno`, `Externo`, `Sistema`).
+4. O status de card deve seguir os valores usados na UI (`Interno`, `Externo`, `Sistema`). É uma categoria visual, não uma regra de acesso.
+5. O campo `external` controla somente a abertura do link em nova aba; ele é independente da categoria `Externo`.
 
 ## Observações de operação
 
@@ -91,7 +92,9 @@ return [
 
 - Home pública: `templates/dashboard-home.twig`
 - Página de subgrupo/cards: `templates/dashboard.twig`
-- Regras de roteamento e render: `app/routes.php`
+- Rotas públicas e documentação: `app/routes/public.php`
+- Autenticação, conta, solicitações e CRUD administrativo: arquivos correspondentes em `app/routes/`
+- Composição, helpers compartilhados, admin e rota de subgrupo: `app/routes.php`
 - Persistência e bootstrap: `src/Infrastructure/Persistence/Dashboard/DashboardRepository.php`
 
 ## Solicitações e notificações

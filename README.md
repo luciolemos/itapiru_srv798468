@@ -1,29 +1,46 @@
 # Itapiru
 
-O itapiru é um painel com sidebar dinâmico, no qual os menus e submenus são gerados e mantidos pelo próprio usuário admin diretamente no frontend. O objetivo do projeto é centralizar, em uma única experiência de navegação, cards com links para páginas web e sistemas de interesse operacional de cada seção da OM, com gestão simples e segura de conteúdo. A proposta é reduzir dispersão de acessos, padronizar a organização por contexto (grupo/subgrupo) e permitir evolução contínua do painel sem necessidade de edição manual de arquivos em produção. O sidebar de itapiru suporta menus em dois níveis apenas (menus/submenus). 
+O Itapiru é um painel de links operacionais. Administradores organizam cards por
+grupos e subgrupos diretamente pela interface, sem editar arquivos em produção.
+O menu suporta dois níveis e centraliza os sistemas de interesse de cada seção
+da OM.
 
 - Nível 1 do menu: Grupo (Menu)
 - Nível 2 do menu: Subgrupo (Submenu)
 - Conteúdo final: cards vinculados ao subgrupo
 
-Depois que grupos e subgrupos são criados no admin, o próprio admin cria e mantém a visão de cards de cada subgrupo, sem edição manual de arquivo. Os slugs de grupos e subgrupos são únicos e podem ser renomeados. Os cards são identificados por ID único e podem ser editados/movidos entre subgrupos com validação de consistência.
+Depois que grupos e subgrupos são criados, o administrador mantém os cards de
+cada subgrupo pela interface. Slugs são únicos e podem ser renomeados; cards
+têm ID próprio e podem ser movidos entre subgrupos com validação de consistência.
+
+## Acesso publicado
+
+A instalação atualmente publicada nesta VPS está em
+[https://srv798468.hstgr.cloud/itapiru/](https://srv798468.hstgr.cloud/itapiru/).
+Ela usa `APP_ENV=production`, mesmo quando o código é mantido por SSH neste
+mesmo servidor. O valor representa a exposição pública da aplicação, não a
+forma como o desenvolvimento é realizado.
 
 ## Sumário
 
-1. [O que a aplicação faz](#o-que-a-aplicação-faz)
-2. [Endpoints principais](#endpoints-principais)
-3. [Menu em 2 níveis](#menu-em-2-níveis)
-4. [Stack e persistência](#stack-e-persistência)
-5. [Modelo de dados](#modelo-de-dados-resumo)
-6. [Comportamento dos CRUDs](#comportamento-dos-cruds)
-7. [Segurança do admin](#segurança-do-admin)
-8. [Seed e bootstrap](#seed-e-bootstrap)
-9. [Execução local](#rodar-localmente)
-10. [Operação do banco](#operação-do-banco)
-11. [Troubleshooting rápido](#troubleshooting-rápido)
-12. [Solicitações e notificações](#solicitações-e-notificações)
-13. [Execução e testes](#execução-e-testes)
-14. [Planejamento do Deskhelper](#planejamento-do-deskhelper)
+1. [Acesso publicado](#acesso-publicado)
+2. [O que a aplicação faz](#o-que-a-aplicação-faz)
+3. [Endpoints principais](#endpoints-principais)
+4. [Menu em 2 níveis](#menu-em-2-níveis)
+5. [Stack e persistência](#stack-e-persistência)
+6. [Modelo de dados](#modelo-de-dados-resumo)
+7. [Organização do código](#organização-do-código)
+8. [Comportamento dos CRUDs](#comportamento-dos-cruds)
+9. [Segurança do admin](#segurança-do-admin)
+10. [Seed e bootstrap](#seed-e-bootstrap)
+11. [Execução local](#execução-local)
+12. [Docker local](#docker-local)
+13. [Configuração de ambiente](#configuração-de-ambiente)
+14. [Execução e testes](#execução-e-testes)
+15. [Operação do banco](#operação-do-banco)
+16. [Troubleshooting rápido](#troubleshooting-rápido)
+17. [Solicitações e notificações](#solicitações-e-notificações)
+18. [Planejamento do Deskhelper](#planejamento-do-deskhelper)
 
 ## O que a aplicação faz
 
@@ -33,6 +50,7 @@ Depois que grupos e subgrupos são criados no admin, o próprio admin cria e man
 - Permite CRUD completo no admin para grupos, subgrupos e cards.
 - Mantém integridade dos vínculos no banco para evitar inconsistências.
 - Permite renomear slugs de grupos e subgrupos sem perder o vínculo estrutural.
+- Oferece guias operacionais no menu `Documentação` e solicitações públicas de cards.
 
 ## Endpoints principais
 
@@ -41,6 +59,10 @@ Depois que grupos e subgrupos são criados no admin, o próprio admin cria e man
 - `/itapiru`
 - `/itapiru/{subgroup_slug}`
 - `/itapiru/readme`
+- `/itapiru/readme-seed`
+- `/itapiru/readme-sqlite`
+- `/itapiru/guardiao`
+- `/itapiru/faq`
 - `/itapiru/contato`
 - `/itapiru/solicitar-card`
 
@@ -70,9 +92,9 @@ O sidebar é montado a partir de `groups` + `sections`.
 
 ## Modelo de dados (resumo)
 
-- `groups`: grupos do nível 1 (`slug`, `label`, `sort_order`)
+- `groups`: grupos do nível 1 (`slug`, `label`, `sort_order`, `visibility`)
 - `sections`: subgrupos do nível 2 (`slug`, `label`, `description`, `group_id`, `sort_order`)
-- `cards`: cards vinculados ao subgrupo (`section_slug`, metadados visuais e link)
+- `cards`: cards vinculados ao subgrupo (`section_slug`, link, metadados visuais, categoria e abertura em nova aba)
 - `admins`: autenticação do painel
 
 Regras de integridade:
@@ -82,6 +104,19 @@ Regras de integridade:
 - subgrupo só é criado/atualizado com grupo existente
 - não exclui grupo com subgrupos
 - não exclui subgrupo com cards
+- grupos com `visibility=admin` não são exibidos nem acessíveis a visitantes
+
+`Interno`, `Externo` e `Sistema` são categorias visuais do card. Elas não
+controlam o acesso. Já o campo “Abrir em nova aba?” define apenas se o link usa
+uma nova aba do navegador.
+
+## Organização do código
+
+- `app/routes.php`: composição da aplicação, helpers compartilhados, admin e rota de subgrupo.
+- `app/routes/public.php`: home, documentação, FAQ, contato e solicitação pública.
+- `app/routes/auth.php`, `account.php`, `card-requests.php` e `admin-crud.php`: áreas especializadas.
+- `templates/components/dashboard-sidebar.twig`: sidebar compartilhada.
+- `public/assets/js/subgroup-cascade.js`: selects dependentes de grupo e subgrupo.
 
 ## Comportamento dos CRUDs
 
@@ -132,7 +167,7 @@ Regras importantes:
 - Seed executa apenas em banco novo.
 - Bootstrap aplica migrações e consolidação para manter unicidade de grupos.
 
-## Rodar localmente
+## Execução local
 
 ```bash
 cd /var/www/itapiru
@@ -141,13 +176,15 @@ composer install
 composer start
 ```
 
-Acesso local: `http://127.0.0.1:8080`.
+Esse comando inicia o servidor embutido somente para desenvolvimento local em
+`http://127.0.0.1:8080/`. Ele não publica a aplicação na internet e não é o
+processo usado pela VPS atual.
 
-No servidor local, as rotas são atendidas na raiz: `/`, `/login` e `/admin`.
-Em produção, quando publicado no subdiretório, elas são `/itapiru`,
+Nesse servidor local, as rotas são atendidas na raiz: `/`, `/login` e `/admin`.
+Na instalação publicada em subdiretório, elas são `/itapiru`,
 `/itapiru/login` e `/itapiru/admin`.
 
-## Rodar com Docker
+## Docker local
 
 O Docker de desenvolvimento usa PHP 8.4, `mbstring` e `pdo_sqlite`.
 
@@ -157,24 +194,52 @@ docker compose run --rm slim composer install
 docker compose up --build
 ```
 
-A aplicação ficará disponível em `http://127.0.0.1:8080`. O diretório do
-projeto, incluindo `var/data/`, é montado no container; os dados SQLite locais
-permanecem no host. Para encerrar, use `docker compose down`.
+Ao executar o Docker localmente, a aplicação ficará disponível em
+`http://127.0.0.1:8080/`. O diretório do projeto, incluindo `var/data/`, é
+montado no container; os dados SQLite locais permanecem no host. Para encerrar,
+use `docker compose down`.
 
-## Configuracao de ambiente
+## Configuração de ambiente
 
-Copie `.env.example` para `.env` e ajuste somente o necessario.
+Copie `.env.example` para `.env` apenas em uma instalação local ou nova. Não
+substitua o `.env` da VPS publicada por esse arquivo de exemplo.
 
-- `APP_ENV=development` e apropriado para desenvolvimento local; no servidor publicado use `APP_ENV=production`, que desabilita a exibicao de detalhes de erro ao usuario.
-- `APP_BASE_PATH` pode ficar vazio: a aplicacao detecta `/itapiru` quando esta publicada nesse subdiretorio. Defina-o apenas quando a deteccao nao for aplicavel.
-- `APP_DB_PATH` e opcional. Vazio usa `var/data/itapiru.sqlite`; informe um caminho absoluto apenas quando o banco estiver em outro local.
-- `ADMIN_USER` e `ADMIN_PASS` definem somente o administrador criado no primeiro bootstrap de um banco novo. Em producao, ambos sao obrigatorios nesse momento e `ADMIN_PASS` deve ter pelo menos 12 caracteres; nao alteram uma conta ja existente.
+- `APP_ENV=development` é apropriado somente para uma instância local isolada.
+  No servidor publicado use `APP_ENV=production`, que desabilita a exibição de
+  detalhes internos de erro.
+- `APP_BASE_PATH` pode ficar vazio: a aplicação detecta `/itapiru` quando está
+  publicada nesse subdiretório. Defina-o apenas quando essa detecção não for
+  aplicável.
+- `APP_DB_PATH` é opcional. Vazio usa `var/data/itapiru.sqlite`; informe um
+  caminho absoluto apenas quando o banco estiver em outro local.
+- `ADMIN_USER` e `ADMIN_PASS` definem somente o administrador criado no
+  primeiro bootstrap de um banco novo. Em produção, ambos são obrigatórios
+  nesse momento e `ADMIN_PASS` deve ter pelo menos 12 caracteres; não alteram
+  uma conta já criada.
+- O formulário `/contato` exige `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
+  `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` e `MAIL_TO_ADDRESS`.
+  A mensagem só é confirmada após a aceitação pelo SMTP; o e-mail do remetente
+  é configurado como resposta (`Reply-To`).
 
-### Deploy seguro
+### Avatares padrão
 
-`.env` nao faz parte do Git. No servidor publicado, a fonte protegida fica em
-`/var/www/.itapiru-config/itapiru.env`, fora do diretorio de checkout. Apos cada
-deploy que atualize o repositorio, execute:
+As opções da tela `Admin > Conta` são carregadas automaticamente dos arquivos
+PNG, JPG, JPEG e WEBP na raiz de `public/assets/img/avatar/`. Para adicionar um
+novo avatar padrão, copie a imagem para esse diretório; `uploads/` é reservado
+para fotos enviadas pelos usuários e não aparece na lista de opções padrão.
+
+### Guardião flutuante
+
+O Guardião abre a FAQ ao tocar na imagem. Use a alça com setas para movê-lo e
+o botão de recolher/expandir; o estado e a posição são mantidos no navegador.
+Nas telas administrativas, de solicitação e em telas de até `820px`, ele inicia
+recolhido para não cobrir ações do formulário ou conteúdo.
+
+### Deploy seguro na VPS atual
+
+Nesta VPS, `.env` não faz parte do Git. A fonte protegida fica em
+`/var/www/.itapiru-config/itapiru.env`, fora do diretório de checkout. Após cada
+deploy que atualize o repositório, execute:
 
 ```bash
 cd /var/www/itapiru
@@ -182,10 +247,11 @@ cd /var/www/itapiru
 ```
 
 Configure esse comando como etapa posterior ao checkout no mecanismo de deploy.
-Ele recria `.env` com permissao `640` e propriedade `luciolemos:www-data`, sem
+Ele recria `.env` com permissão `640` e propriedade `luciolemos:www-data`, sem
 exibir os valores. Antes do primeiro deploy, confirme que a fonte externa existe;
-o script interrompe a operacao se ela estiver ausente em vez de iniciar o sistema
-sem configuracao.
+o script interrompe a operação se ela estiver ausente em vez de iniciar o sistema
+sem configuração. Para outro servidor, use o procedimento de migração do banco
+e crie uma fonte de ambiente própria naquele host.
 
 ## Execução e testes
 
@@ -221,16 +287,25 @@ npx playwright install chromium
 npm run test:visual
 ```
 
-As specs visuais atualmente usam URLs com o prefixo `/itapiru`, mas
-`composer start` atende na raiz. Por isso, a suíte visual completa não é uma
-validação local confiável até que a configuração e as specs usem o mesmo
-prefixo. Para verificações locais focadas, inicie o servidor e execute uma
-spec adaptada à rota local.
+O Playwright inicia automaticamente `composer run start:visual` em
+`http://127.0.0.1:8080/itapiru/`. Esse servidor usa `APP_ENV=test`,
+`APP_BASE_PATH=/itapiru` e um SQLite temporário exclusivo em `/tmp`; portanto,
+as specs exercitam o mesmo prefixo da instalação publicada sem ler ou alterar
+`var/data/itapiru.sqlite`.
+
+Para iniciar essa instância manualmente, execute `composer run start:visual`.
+Use `npm run test:visual:smoke` para a verificação rápida da navegação e da
+sidebar. O processo encerra com um sinal gracioso e remove o banco temporário.
+
+Atualize snapshots somente após comparar visualmente os arquivos `expected`,
+`actual` e `diff` produzidos em `test-results/`. Para uma mudança aprovada no
+dashboard, use `npm run test:visual:update` e execute novamente
+`npm run test:visual` sem essa opção.
 
 ## Operação do banco
 
 - Banco: `var/data/itapiru.sqlite`
-- Guia operacional: [docs/sqlite-operacao.md](/itapiru/readme-sqlite)
+- Guia operacional e migração: [docs/sqlite-operacao.md](docs/sqlite-operacao.md)
 
 ## Troubleshooting rápido
 

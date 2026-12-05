@@ -15,7 +15,8 @@ Descreva objetivamente o que mudou e o motivo.
 - [ ] Validei links alterados (`href`) localmente
 - [ ] Mantive delays de animacao em ordem progressiva (quando aplicavel)
 - [ ] Rodei os testes/checks aplicaveis localmente
-- [ ] Se houve mudanca visual intencional, rodei `npm run test:visual:update` e versionei snapshots
+- [ ] Se houve mudança visual intencional, revisei `expected`, `actual` e `diff` antes de rodar `npm run test:visual:update`
+- [ ] Após atualizar snapshots, rodei `npm run test:visual` sem `--update-snapshots`
 
 ## Validacoes executadas
 

@@ -38,7 +38,7 @@
 
         {% if formErrors is defined and formErrors is not empty %}
           <div class="db-form-alert is-error" role="alert">
-            Corrija os campos destacados para enviar sua mensagem.
+            {{ formErrors.form|default('Corrija os campos destacados para enviar sua mensagem.') }}
           </div>
         {% endif %}
 
@@ -121,7 +121,8 @@
             {% endif %}
           </label>
 
-          <div class="db-form-actions">
+          <div class="db-form-actions db-form-actions-wrap">
+            <a href="{{ app_url() }}" class="db-card-link db-card-link-secondary">Voltar ao painel</a>
             <button type="submit" class="db-card-link">Enviar mensagem</button>
           </div>
         </form>

@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('Login password visibility', () => {
     test('toggles the password visibility with the eye icon', async({ page }) => {
-        await page.goto('/login');
+        await page.goto('/itapiru/login');
 
         const password = page.getByLabel('Senha', { exact: true });
         const toggle = page.locator('[data-password-toggle-icon]');

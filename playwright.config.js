@@ -9,10 +9,11 @@ module.exports = defineConfig({
       maxDiffPixelRatio: 0.02,
     },
   },
-  fullyParallel: true,
+  fullyParallel: false,
+  workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:8080',
+    baseURL: 'http://127.0.0.1:8080',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'off',
@@ -45,9 +46,13 @@ module.exports = defineConfig({
     },
   ],
   webServer: {
-    command: 'composer start',
-    url: 'http://localhost:8080',
-    reuseExistingServer: true,
+    command: 'composer run start:visual',
+    url: 'http://127.0.0.1:8080/itapiru/',
+    reuseExistingServer: false,
+    gracefulShutdown: {
+      signal: 'SIGTERM',
+      timeout: 5_000,
+    },
     timeout: 120_000,
   },
 });

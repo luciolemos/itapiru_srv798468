@@ -4,6 +4,7 @@
   const desktopStorageKey = 'dashboard_sidebar_collapsed_desktop';
   const groupsStorageKey = 'dashboard_sidebar_groups_state';
   const assistantPositionStorageKey = 'dashboard_guardian_position';
+  const assistantCollapsedStorageKey = 'dashboard_guardian_collapsed';
   const groupAnimationTimers = new WeakMap();
   let lastGroupNonClickToggleAt = 0;
   const appBasePath = (() => {
@@ -577,7 +578,7 @@
 
   const initFloatingAssistantDrag = () => {
     const assistant = document.querySelector('.db-floating-assistant');
-    if (!(assistant instanceof HTMLAnchorElement)) {
+    if (!(assistant instanceof HTMLElement)) {
       return;
     }
 
@@ -586,6 +587,12 @@
     }
 
     const bubble = document.querySelector('[data-assistant-bubble]');
+    const dragHandle = assistant.querySelector('[data-assistant-drag]');
+    const collapseButton = assistant.querySelector('[data-assistant-collapse]');
+    const collapseIcon = collapseButton instanceof HTMLElement ? collapseButton.querySelector('.bi') : null;
+    if (!(dragHandle instanceof HTMLButtonElement) || !(collapseButton instanceof HTMLButtonElement)) {
+      return;
+    }
     const viewportMargin = 8;
     let pointerId = null;
     let startX = 0;
@@ -593,7 +600,26 @@
     let originX = 0;
     let originY = 0;
     let dragging = false;
-    let dragMoved = false;
+
+    const setCollapsed = (collapsed, persist = true) => {
+      assistant.classList.toggle('is-collapsed', collapsed);
+      document.documentElement.classList.remove('db-assistant-collapsed-initial');
+      collapseButton.setAttribute('aria-expanded', String(!collapsed));
+      collapseButton.setAttribute('aria-label', collapsed ? 'Expandir Guardião' : 'Recolher Guardião');
+      collapseButton.setAttribute('title', collapsed ? 'Expandir Guardião' : 'Recolher Guardião');
+      if (collapseIcon instanceof HTMLElement) {
+        collapseIcon.classList.toggle('bi-dash-lg', !collapsed);
+        collapseIcon.classList.toggle('bi-plus-lg', collapsed);
+      }
+
+      if (persist) {
+        try {
+          localStorage.setItem(assistantCollapsedStorageKey, collapsed ? '1' : '0');
+        } catch (error) {
+          // no-op
+        }
+      }
+    };
 
     const getAssistantSize = () => {
       const rect = assistant.getBoundingClientRect();
@@ -699,12 +725,11 @@
 
       pointerId = event.pointerId;
       dragging = false;
-      dragMoved = false;
       startX = event.clientX;
       startY = event.clientY;
       originX = Number.parseFloat(assistant.dataset.posX || '0');
       originY = Number.parseFloat(assistant.dataset.posY || '0');
-      assistant.setPointerCapture(pointerId);
+      dragHandle.setPointerCapture(pointerId);
     };
 
     const continueDrag = (event) => {
@@ -721,7 +746,6 @@
       }
 
       dragging = true;
-      dragMoved = true;
       event.preventDefault();
       applyPosition(originX + deltaX, originY + deltaY, false);
     };
@@ -731,8 +755,8 @@
         return;
       }
 
-      if (assistant.hasPointerCapture(pointerId)) {
-        assistant.releasePointerCapture(pointerId);
+      if (dragHandle.hasPointerCapture(pointerId)) {
+        dragHandle.releasePointerCapture(pointerId);
       }
 
       if (dragging) {
@@ -748,19 +772,13 @@
       dragging = false;
     };
 
-    assistant.addEventListener('pointerdown', beginDrag);
-    assistant.addEventListener('pointermove', continueDrag);
-    assistant.addEventListener('pointerup', endDrag);
-    assistant.addEventListener('pointercancel', endDrag);
+    dragHandle.addEventListener('pointerdown', beginDrag);
+    dragHandle.addEventListener('pointermove', continueDrag);
+    dragHandle.addEventListener('pointerup', endDrag);
+    dragHandle.addEventListener('pointercancel', endDrag);
 
-    assistant.addEventListener('click', (event) => {
-      if (!dragMoved) {
-        return;
-      }
-
-      event.preventDefault();
-      event.stopPropagation();
-      dragMoved = false;
+    collapseButton.addEventListener('click', () => {
+      setCollapsed(!assistant.classList.contains('is-collapsed'));
     });
 
     window.addEventListener('resize', () => {
@@ -770,6 +788,14 @@
     });
 
     bootstrapPosition();
+    const collapseByDefault = window.matchMedia('(max-width: 820px)').matches
+      || document.body.dataset.assistantCompact === 'true';
+    try {
+      const storedCollapsed = localStorage.getItem(assistantCollapsedStorageKey);
+      setCollapsed(storedCollapsed === '1' || (storedCollapsed === null && collapseByDefault), false);
+    } catch (error) {
+      setCollapsed(collapseByDefault, false);
+    }
     assistant.dataset.dragBound = '1';
   };
 
