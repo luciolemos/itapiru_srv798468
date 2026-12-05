@@ -6,14 +6,34 @@ updates:
     interval: monthly
   open-pull-requests-limit: 10
   versioning-strategy: increase
+  # um PR por mês com as atualizações pequenas; versão principal é decidida à parte
+  groups:
+    atualizacoes-pequenas:
+      patterns: ["*"]
+      update-types: ["minor", "patch"]
+  ignore:
+  - dependency-name: "*"
+    update-types: ["version-update:semver-major"]
 - package-ecosystem: npm
   directory: "/"
   schedule:
     interval: monthly
   open-pull-requests-limit: 10
   versioning-strategy: increase
+  # um PR por mês com as atualizações pequenas; versão principal é decidida à parte
+  groups:
+    atualizacoes-pequenas:
+      patterns: ["*"]
+      update-types: ["minor", "patch"]
+  ignore:
+  - dependency-name: "*"
+    update-types: ["version-update:semver-major"]
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
     interval: monthly
   open-pull-requests-limit: 10
+  # as actions só mudam por versão principal, por isso entram todas no mesmo PR
+  groups:
+    actions:
+      patterns: ["*"]
